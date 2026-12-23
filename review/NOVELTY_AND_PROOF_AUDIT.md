@@ -6,9 +6,9 @@ human review, and neither is the earlier [REFEREE_REPORT.md](REFEREE_REPORT.md).
 ## Verdict
 
 - **Novelty: unresolved.** Nothing I could read implies the theorem. The closest title, Jeurissen (1975), could not be read.
-- **Proof: no error found** in Sections 3 and 4. The combinatorial claim of Section 4 is now a Lean theorem, `split_lemma`
-  (Section 5). Section 3 rests on hand reading and random tests.
-- **Publication: not ready.** Jeurissen must be compared and a human combinatorialist must check Section 3.
+- **Proof: the positive part of Theorem 1 and Corollary 2 are now Lean theorems** (Section 5), proved from the hypotheses on
+  the host graph. The claim that five is best possible is only partly in Lean.
+- **Publication: not ready.** Jeurissen must be compared, and a human must check that the Lean statement says what the paper says.
 - **Next action:** get Jeurissen's ten pages through a library and answer the three questions in Section 2.3.
 
 ## 1. The theorem
@@ -122,8 +122,8 @@ Schrijver and Munaro were read as author manuscripts, not journal versions.
 | Section 2.1 pruning; Lemma 4 (`ν ≥ M + a`, `τ ≤ M + h + t`, `a ≤ t ≤ 5`); invalid-group cycles; lifting and cost formula (4) | `checks/section3_check.py`: 90,000 random abstract systems, everything recomputed from definitions | No failure; about 214,000 lifts checked |
 | Same, with each bound of Lemma 4 or the cost formula tightened by one | Three mutated copies | All three rejected, as they should be |
 
-The Section 4 search takes the lifting rules and the reduction to groups from Section 3 as given. It is a C++ program, not a
-Lean proof. The random tests use abstract systems with at most 19 labels, and only about 0.6% have gap two or more.
+These tests came before the Lean proof in Section 5. The Section 4 search takes the lifting rules and the reduction to groups
+from Section 3 as given. The random tests use abstract systems with at most 19 labels, and only about 0.6% have gap two or more.
 
 ### 3.2 Risks, by severity
 
@@ -131,7 +131,7 @@ No critical or major defect was found.
 
 | Severity | Item |
 |---|---|
-| **High (process)** | Section 3 is the only bridge from triangles to groups, and no human expert or proof assistant has checked it. An error there would invalidate the use of both the certificate and the Section 4 search |
+| **Medium (process)** | No human expert has checked the paper's Section 3. Its conclusion is now proved in Lean, but by a rearranged argument, so its wording still needs a reader |
 | **Medium** | Section 4 fails without the two host facts (two edges lie together in at most one triangle; three edges cannot be paired on three different triangles). They appear mid-paragraph; make them a numbered lemma |
 | **Medium** | Section 8.1 omits that Sewell–Trotter cannot apply once m ≥ 4 on some edge. This is the clearest separation from prior work |
 | **Low** | Section 8.2 is a sketch: no running time. Label it a remark, or prove it |
@@ -164,44 +164,57 @@ No critical or major defect was found.
 | 23-triangle example: host, ν = 10, τ = 12, no transfer to edges and odd cycles | ✔ | | |
 | The 912,210-node certificate file | | ✔ two checkers | |
 | Section 4, for groups as chains of marks (`split_lemma`) | ✔ | also exhaustive | also read |
-| Pruning, Lemma 4, lifting | | random tests only | ✔ |
-| ν = α(T), τ = θ(T); no short cycles | | small cases | ✔ |
-| Lemma 3; final assembly; Corollary 2 | | | ✔ |
+| Pruning, compression, Lemma 4, lifting (`reduce`, `lemma4`, `transfer`) | ✔ | also random tests | also read |
+| No short cycles; host facts; degree rule | ✔ | small cases | also read |
+| **Theorem 1, positive part** (`five_exceptional_edges`); Corollary 2 (`ratio`) | ✔ | | also read |
+| ν = α(T), τ = θ(T) (not needed in Lean) | | small cases | ✔ |
 | Sharpness for every simple P | | | ✔ |
 
-**The full theorem is not formally verified.** The certificate and earlier Lean results were not rerun in this audit.
+**The positive part of Theorem 1 is formally verified; the sentence on sharpness is not, except for its finite example.**
 
-## 5. Formalization plan
+## 5. The formal proof of the positive part
 
-**Done: the split lemma** (`lean/SplitMain.lean`). For valid groups given as chains of marks with links at chain ends, if
-a ≤ 1, t ≥ 3 and the two host facts hold, there are two witnessed triangles whose lifts share no mark and leave a positive
-even interval unused. The number of groups is not bounded. The proof has 1,016 records of at most six groups, checked by the
-kernel with only `propext`, `Classical.choice` and `Quot.sound`. `SplitExample.lean` gives a system meeting the hypotheses, so
-the lemma is not vacuous. Five deliberately corrupted proof files were all rejected.
+`lean/FiveMain.lean` proves `five_exceptional_edges`: Theorem 1 without its last sentence, from the hypotheses in Section 1 above.
+Nothing else is assumed. `ratio` is Corollary 2, including subfamilies. The kernel reports only `propext`, `Classical.choice` and
+`Quot.sound`.
 
-**What it does not cover.** The degree rule and the two host facts are assumptions in the definition `Chains`; deriving
-them from triangles is step 8. That a lift is an odd cycle with the stated cost is step 5.
-
-| Step | Statement | Depends on |
+| Paper | Lean | File |
 |---|---|---|
-| 1 ✔ | Chains, marks, contacts and the degree rule | `GroupLemma` |
-| 2 ✔ | Split lemma | 1 |
-| 3 | α and θ of one interval of length L, with zero, one or two ends used | – |
-| 4 | Lemma 4 | 1, 3 |
-| 5 | Lifting and cost formula | 1, 3 |
-| 6 | Pruning; unmarked and all-even circuits | – |
-| 7 | Transfer for abstract conflict systems | 2, 4, 5, 6, existing `table_row1`–`3`, `gap_one` |
-| 8 | Clique lemma, no short cycles, the two host facts | – |
-| 9 | Theorem 1 | 7, 8 |
+| Degree rule; two edges on one triangle; three edges in pairs | `sys_ok`, `host2`, `host3` | `Host` |
+| No triangle or pentagon with distinct names (Section 2) | `no_pentagon`, `seven` | `Pentagon`, `FiveMain` |
+| Pruning; intervals shortened by two labels; marks joined into chains; invalid groups | `del_red`, `Sh.red`, `Fu.red`, `extract` | `Compress`, `Shorten`, `Fuse`, `FuseRed` |
+| Whole compression | `reduce` | `FuseRed` |
+| Lemma 4 | `lemma4` | `SectionThree` |
+| Lifting and cost formula | `lift_cycle`, `Sol.gaps`, field `lift` of `Red` | `Terminal`, `Compress` |
+| Section 4, "Hence t = 3" | `pack_one_cover` | `Terminal` |
+| Sections 3 to 6 joined | `transfer` | `Terminal` |
+| Matching and cover numbers of P | `matching_le`, `matching_ex`, `cover_ge`, `cover_ex` | `Root` |
+| Lemma 3 and Theorem 1 | `five_exceptional_edges` | `FiveMain` |
 
-Steps 3–5 are the bridge in Section 3. They carry the most risk and come next.
+**Where the Lean proof differs from the paper.** It proves the same theorem by a rearranged Section 3, so it does not certify
+every sentence of the manuscript.
+
+- Compression goes one step at a time. Each step carries its own label count, covering count and lift, and these add up to
+  Lemma 4. The closed forms for an interval of length L are not stated separately. The baseline `M` in `lemma4` also counts
+  pruned labels, which the paper removes first.
+- Lemma 5 uses `gap_one`, not the strong perfect graph theorem.
+- Pentagons are excluded by a direct proof from "no K4, no W5", not by citing Lakshmanan–Bujtás–Tuza.
+- ν = α(T) and τ = θ(T) are not needed: packings and covers are compared with the host directly.
+
+**Checks on the statement.** `wheel_transfer` applies the theorem to the seven-wheel with five spokes in S, where ν = 3 and τ = 4,
+so the hypotheses can be met with a real gap. A corrupted `row14.json` and a corrupted case of `Pentagon.lean` were rejected.
+
+**Not formalised.** The last sentence, that five cannot be replaced by six. Lean has the 23-triangle example and shows that no
+union of isolated edges and odd cycles works for it (`no_transfer`), but with its own definitions, not yet linked to
+`Transfer`. The extension to every simple graph P is by hand.
 
 ## 6. Publication readiness
 
 **Not ready.** Required, in order:
 
 1. Compare Jeurissen's exact statements.
-2. Independent human check of Section 3, then Section 4.
+2. Independent human check of the Lean statement (`Host.lean`, `Root.lean`, `Transfer` in `FiveMain.lean`), then of the
+   paper's Sections 3 and 4.
 3. Add the m ≥ 4 separation, the 1995 citation and the numbered host lemma.
 4. Rewrite the novelty claim to match the result of step 1.
 

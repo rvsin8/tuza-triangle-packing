@@ -11,9 +11,10 @@ gzip -dc "$F/certificate/groups.cert.gz" | "$T/verify"
 python3 checks/check_trace.py "$F/certificate/groups.cert.gz"
 python3 checks/check_trace.py "$F/certificate/groups.cert.gz" --mutate 60
 python3 checks/threshold.py "$F/examples/host23.json" "$F/Five.tex"
-mkdir "$T/dag"; python3 checks/group_prover.py "$T/dag" gap1 gap2 gap3 gap4 row24 row25 row35
+mkdir "$T/dag"; python3 checks/group_prover.py "$T/dag" gap1 gap2 gap3 gap4 row24 row25 row35 row14
 python3 checks/split_prover.py "$T/dag/split.json"
 diff -r "$T/dag" lean/dag && echo "PASS proof DAGs regenerate identically"
+python3 checks/pentagon_prover.py "$T/Pentagon.lean"; cmp "$T/Pentagon.lean" lean/Pentagon.lean && echo "PASS Pentagon.lean regenerates identically"
 g++ -std=c++17 -O2 -o "$T/falsify" checks/falsify.cpp
 "$T/falsify" 6 1 1 2 | tee "$T/control"; grep -q 'FAILURES=1$' "$T/control"
 "$T/falsify" 5 20 11 1 > "$T/a" & a=$!; "$T/falsify" 5 20 21 0 > "$T/b" & b=$!; "$T/falsify" 6 20 13 1 > "$T/c" & c=$!

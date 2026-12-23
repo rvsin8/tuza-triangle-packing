@@ -5,7 +5,8 @@ Reviewed: `rvsin8/tuza-triangle-packing` (`main` 0e27fd9, `audit/independent-mat
 Reproduce everything with `TUZA_FIVE=… LEAN=… bash review/run_all.sh`.
 
 **Update, later the same day:** [NOVELTY_AND_PROOF_AUDIT.md](NOVELTY_AND_PROOF_AUDIT.md) supersedes Section 6 on the four older papers
-and adds a Lean proof of the combinatorial claim of §4. Where Section 5 below lists §4 as missing in Lean, only its link to §3 now is.
+and adds Lean proofs of §4 and then of the **whole positive part of Theorem 1** and its corollary (`lean/FiveMain.lean`). Item 4 of
+Section 1, the "Read" entries in Section 4 and item 1 of Section 5 below describe the state before that.
 
 ## 1. Summary
 
@@ -86,7 +87,7 @@ and checker share an author, so their agreement alone was weak evidence; the che
 
 ## 5. Unproved or unsupported claims
 
-1. **The full positive theorem has no formal proof.** Missing in Lean: the interaction-graph reduction, pruning and compression,
+1. **(Resolved, see the update above.)** At the time of this report the positive theorem had no formal proof. Missing in Lean: the interaction-graph reduction, pruning and compression,
    Lemma 4, lifting, all of §4, and the assembly.
 2. **Sharpness for arbitrary root graphs** uses the short hand step in Section 2.
 3. **Minimality of the 23-label example** is unproved. The paper does not claim it.
