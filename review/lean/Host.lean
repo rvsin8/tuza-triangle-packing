@@ -40,15 +40,18 @@ def mult (F : List (Tri n)) (e : Edge n) : Nat := F.countP fun t => e ∈ edges 
 def ord (F : List (Tri n)) (S : List (Edge n)) (t : Tri n) : List (Edge n) :=
   (edges t).filter fun e => e ∉ S ∧ mult F e = 2
 
-/-- The hypotheses of Theorem 1. -/
-structure Hyp (G : Graph n) (F : List (Tri n)) (S : List (Edge n)) : Prop where
+/-- The hypotheses of Theorem 1, with at most `k` exceptional edges. -/
+structure HypN (k : Nat) (G : Graph n) (F : List (Tri n)) (S : List (Edge n)) : Prop where
   k4 : K4Free G
   w5 : W5Free G
   nd : F.Nodup
   tri : ∀ t ∈ F, IsTri G t
-  five : S.length ≤ 5
+  five : S.length ≤ k
   two : ∀ e, e ∉ S → mult F e ≤ 2
   most : ∀ t ∈ F, (ord F S t).length ≤ 2
+
+/-- The hypotheses of Theorem 1: at most five exceptional edges. -/
+abbrev Hyp (G : Graph n) (F : List (Tri n)) (S : List (Edge n)) : Prop := HypN 5 G F S
 
 theorem edges_nodup {G : Graph n} {t : Tri n} (h : IsTri G t) : (edges t).Nodup := by
   obtain ⟨a, b, c⟩ := t

@@ -25,6 +25,10 @@ TUZA_FIVE=/path/to/tuza-five LEAN=/path/to/lean bash review/run_all.sh
 | `lean/Host.lean`, `Pentagon.lean`, `Root.lean` | Host graph and hypotheses; short cycles; the graph P |
 | `lean/FiveMain.lean` | **Theorem 1 (positive part) and its corollary** |
 | `lean/SectionThree.lean` | Lemma 4 in the paper's terms; seven-wheel example |
-| `lean/Obstruction.lean` | The six-exception example |
+| `lean/Obstruction.lean` | The six-exception example: finite data and its checks |
+| `lean/SimpleRoot.lean` | Transfers by an arbitrary finite simple graph P |
+| `lean/Sharp.lean` | **Five is best possible; Theorem 1 complete (`theorem_one`)** |
+| `checks/sharp_check.py` | Separate check of the six-exception data, read from the Lean files |
+| `checks/sharp_mutations.sh` | Corrupted copies of the example that Lean must reject |
 
 Lean 4.26.0, no Mathlib.

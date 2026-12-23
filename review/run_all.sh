@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Reproduce every check in REFEREE_REPORT.md.
 # Usage: TUZA_FIVE=/path/to/tuza-five [LEAN=/path/to/lean] bash review/run_all.sh
-# Needs Python >= 3.10 and g++; the Lean part needs Lean 4.26.0 (no Mathlib). About 4 minutes on 4 cores.
+# Needs Python >= 3.10 and g++; the Lean part needs Lean 4.26.0 (no Mathlib). About 7 minutes on 4 cores.
 set -euo pipefail
 cd "$(dirname "$0")"; F="$TUZA_FIVE/five-exceptions"
 T=$(mktemp -d); trap 'rm -r "$T"' EXIT
@@ -11,6 +11,7 @@ gzip -dc "$F/certificate/groups.cert.gz" | "$T/verify"
 python3 checks/check_trace.py "$F/certificate/groups.cert.gz"
 python3 checks/check_trace.py "$F/certificate/groups.cert.gz" --mutate 60
 python3 checks/threshold.py "$F/examples/host23.json" "$F/Five.tex"
+python3 checks/sharp_check.py "$F/Five.tex" lean
 mkdir "$T/dag"; python3 checks/group_prover.py "$T/dag" gap1 gap2 gap3 gap4 row24 row25 row35 row14
 python3 checks/split_prover.py "$T/dag/split.json"
 diff -r "$T/dag" lean/dag && echo "PASS proof DAGs regenerate identically"

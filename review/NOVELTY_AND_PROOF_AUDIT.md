@@ -6,8 +6,8 @@ human review, and neither is the earlier [REFEREE_REPORT.md](REFEREE_REPORT.md).
 ## Verdict
 
 - **Novelty: unresolved.** Nothing I could read implies the theorem. The closest title, Jeurissen (1975), could not be read.
-- **Proof: the positive part of Theorem 1 and Corollary 2 are now Lean theorems** (Section 5), proved from the hypotheses on
-  the host graph. The claim that five is best possible is only partly in Lean.
+- **Proof: all of Theorem 1, including that five is best possible, and Corollary 2 are now Lean theorems** (Section 5), proved
+  from the hypotheses on the host graph with no further assumption.
 - **Publication: not ready.** Jeurissen must be compared, and a human must check that the Lean statement says what the paper says.
 - **Next action:** get Jeurissen's ten pages through a library and answer the three questions in Section 2.3.
 
@@ -57,6 +57,13 @@ with consecutive shared edges distinct, whose costs (|C| − 1)/2 sum to at most
 | Same, Theorem 18 | T(G) perfect → τ ≤ 2ν | Independent |
 | [Vuong, arXiv:2612.12882v1](https://arxiv.org/abs/2612.12882v1), Theorem 1 | Every simple graph → 3τ ≤ 8ν | Independent; weaker constant, all triangles only |
 
+**Added 23 December 2026.** Two recent Tuza papers, abstracts and main theorems only:
+[arXiv:2608.06538](https://arxiv.org/abs/2608.06538) (maximum degree at most 7) and
+[arXiv:2610.15539](https://arxiv.org/abs/2610.15539) (many edges) both prove τ ≤ 2ν under other hypotheses: independent. The
+introduction of [arXiv:2205.10598](https://arxiv.org/abs/2205.10598) is on related *technique*: it studies covering graphs by
+independent edges and odd cycles, and graphs with no two disjoint odd cycles, but only for graphs with a perfect matching and
+without triangle families.
+
 Nothing I read contradicts the theorem. Le–Pfender, Hommelsheim et al. and Stamoulis were compared in the earlier report;
 none states a transfer.
 
@@ -78,6 +85,11 @@ R. H. Jeurissen, *Covers, matching and odd cycles of a graph*, Discrete Math. 13
 [doi:10.1016/0012-365X(75)90022-9](https://doi.org/10.1016/0012-365X(75)90022-9). **I have not read it** and assert nothing
 about its theorems. It matters because, when T is triangle-free, τ − ν is exactly (vertex cover number of T) − (matching
 number of T), and the title names those quantities together with odd cycles.
+
+**What search summaries say (not a reading).** Several summaries of the abstract agree that the paper proves a generalisation of
+König's equality for bipartite graphs, and *conjectures* an inequality between the matching number, the covering number and the
+number of disjoint odd cycles. None gives the inequality. If that is right, the risk is a theorem or a later proof of the
+conjecture, not only the 1975 paper. No later work citing the conjecture turned up in three searches, which proves nothing.
 
 One limit is certain whatever the paper says. "Cover number − matching number ≤ number of vertex-disjoint odd cycles" is
 false for all graphs: K5 gives 4 − 2 = 2 with one disjoint odd cycle, and the 23-label graph gives 13 − 11 = 2, also with one
@@ -104,10 +116,10 @@ that does not make the theorem new.
 
 | Source | Reason |
 |---|---|
-| Jeurissen 1975 | ScienceDirect returns 403 to automated readers; no author copy found |
+| Jeurissen 1975 | ScienceDirect, the Nijmegen repository and CORE all return 403 to automated readers (tried again 23 December 2026) |
 | Sewell–Trotter, JCTB 59 (1993) 74–84 | Same. Statement taken from Fiorini–Joret and Schrijver |
 | Sewell–Trotter, Discrete Math. 147 (1995) 247–255 | Same |
-| Haxell–Kostochka–Thomassé | Seen only through Munaro |
+| Haxell–Kostochka–Thomassé | Seen only through Munaro. The authors' copies are on hosts this environment cannot reach |
 
 Schrijver and Munaro were read as author manuscripts, not journal versions.
 
@@ -168,15 +180,15 @@ No critical or major defect was found.
 | No short cycles; host facts; degree rule | ✔ | small cases | also read |
 | **Theorem 1, positive part** (`five_exceptional_edges`); Corollary 2 (`ratio`) | ✔ | | also read |
 | ν = α(T), τ = θ(T) (not needed in Lean) | | small cases | ✔ |
-| Sharpness for every simple P | | | ✔ |
+| Sharpness for every simple P | ✔ | | |
 
-**The positive part of Theorem 1 is formally verified; the sentence on sharpness is not, except for its finite example.**
+**Theorem 1 is formally verified, including the sentence on sharpness.**
 
-## 5. The formal proof of the positive part
+## 5. The formal proof
 
 `lean/FiveMain.lean` proves `five_exceptional_edges`: Theorem 1 without its last sentence, from the hypotheses in Section 1 above.
 Nothing else is assumed. `ratio` is Corollary 2, including subfamilies. The kernel reports only `propext`, `Classical.choice` and
-`Quot.sound`.
+`Quot.sound`. Section 5.1 covers the last sentence.
 
 | Paper | Lean | File |
 |---|---|---|
@@ -204,16 +216,59 @@ every sentence of the manuscript.
 **Checks on the statement.** `wheel_transfer` applies the theorem to the seven-wheel with five spokes in S, where ν = 3 and τ = 4,
 so the hypotheses can be met with a real gap. A corrupted `row14.json` and a corrupted case of `Pentagon.lean` were rejected.
 
-**Not formalised.** The last sentence, that five cannot be replaced by six. Lean has the 23-triangle example and shows that no
-union of isolated edges and odd cycles works for it (`no_transfer`), but with its own definitions, not yet linked to
-`Transfer`. The extension to every simple graph P is by hand.
+### 5.1 Sharpness
+
+`lean/Sharp.lean` proves the last sentence of Theorem 1, in the same graph model and with the same hypotheses. `HypN k` is the
+hypothesis structure with "at most k exceptional edges"; the positive theorem uses `HypN 5`.
+
+| Statement | Lean |
+|---|---|
+| The 23 triangles of Table 3 are exactly the triangles of a host without K4 or W5, and satisfy every hypothesis with six exceptions | `hyp23`, `F23_all`, `S6_ok` |
+| ν = 10 and τ = 12, by the definitions of the positive theorem | `nu23`, `tau23` |
+| No finite simple graph P, of any kind, transfers them | `no_simple_transfer` |
+| "At most k exceptions" guarantees a transfer by some simple graph **if and only if k ≤ 5** | `five_is_best_possible` |
+| Both parts of Theorem 1 together | `theorem_one` |
+| The P of the positive part is a simple graph in this sense, with the same two optima | `Transfer.simple` |
+
+The step that was by hand is now `MaxDeg2` and `odd_cycles_of_gap`. Three edges of P at one vertex would give three labels that
+pairwise conflict, and there are none, so P has maximum degree two. Such a graph has at least b(P) − μ(P) = 2 vertex-disjoint
+odd cycles. Their labels would form two disjoint odd cycles of conflicts, but any two of those share a label
+(`odd_cycles_meet`).
+
+**Tests.** `hyp22`, `near_miss`: without the first triangle five exceptions are enough and a transfer exists. `six_each`: none of
+the six exceptions can be dropped. `wheel_simple`: the refuted property does hold for the seven-wheel. `sharp_mutations.sh`
+corrupts an exception, a triangle, a cover and a colouring; Lean rejects each at the expected theorem. `sharp_check.py` reads the
+data from the Lean files and recomputes everything with other algorithms: 48 odd cycles on 44 label sets, all meeting.
+
+### 5.2 Line by line against the manuscript
+
+| Five.tex, Theorem 1 and its setting | Lean | Difference |
+|---|---|---|
+| G finite simple | `Graph n` on 0, …, n−1 | None up to renaming vertices |
+| No K4, no W5 *as a subgraph* | `K4Free`, `W5Free`, not "induced" | None |
+| F a family of distinct triangles of G | `F.Nodup`, `IsTri` | Lists, vertices in increasing order; same objects |
+| ν: most pairwise edge-disjoint members | `IsMax (Packing F)` | None |
+| τ: fewest host edges meeting all members | `IsMin (Cover G F)` | None |
+| S ⊆ E(G), at most five edges | a list of at most five vertex pairs | Lean does not ask that S lies in E(G) or has no repeats. This allows more, so the positive part is slightly stronger. The six edges of the example are distinct host edges |
+| (1) m(e) ≤ 2 outside S | `two` | Over all pairs; m = 0 off the graph |
+| (2) at most two edges outside S with m(e) = 2 | `most`, `ord` | None |
+| P: disjoint isolated edges and odd cycles of length ≥ 7 | list `K` of sizes, each 1 or odd ≥ 7 | An explicit model; `Transfer.simple` turns it into a `Graph` with the same μ and b |
+| Injection λ from E(P) to F | `label`, on the subtype of edges | None |
+| μ(P) = ν, b(P) = τ | `IsMax (Matching K) ν`, `IsMin (VCover K) τ` | None |
+| \|E(P)\| ≤ \|F\| | last clause of `Transfer` | None. Left out of `SimpleTransfer`, where it follows from injectivity |
+| Edges of P that meet have labels sharing a host edge | `Meet`/`EMeet` → `Share` | None |
+| "Five is best possible, even if one allows any simple P without triangles or pentagons" | `no_simple_transfer`, `five_is_best_possible` | Lean excludes **every** finite simple P, which is stronger |
+| Corollary 2, with subfamilies | `ratio` | None |
+
+One wording point in Section 7 of the paper: the "64 odd completions" are odd subgraphs with all degrees even. Only 48 are single
+odd cycles. The argument is unaffected, since every odd cycle is among the 64.
 
 ## 6. Publication readiness
 
 **Not ready.** Required, in order:
 
 1. Compare Jeurissen's exact statements.
-2. Independent human check of the Lean statement (`Host.lean`, `Root.lean`, `Transfer` in `FiveMain.lean`), then of the
+2. Independent human check of the Lean statement (`Host.lean`, `Root.lean`, `Transfer`, `SimpleTransfer`), then of the
    paper's Sections 3 and 4.
 3. Add the m ≥ 4 separation, the 1995 citation and the numbered host lemma.
 4. Rewrite the novelty claim to match the result of step 1.
