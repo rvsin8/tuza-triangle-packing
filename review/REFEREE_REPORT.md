@@ -4,6 +4,9 @@ Reviewed: `rvsin8/tuza-triangle-packing` (`main` 0e27fd9, `audit/independent-mat
 `rvsin8/tuza-five` (1b4b7ba), 23 December 2026. This is an AI-assisted review, not a journal referee report.
 Reproduce everything with `TUZA_FIVE=… LEAN=… bash review/run_all.sh`.
 
+**Update, later the same day:** [NOVELTY_AND_PROOF_AUDIT.md](NOVELTY_AND_PROOF_AUDIT.md) supersedes Section 6 on the four older papers
+and adds an exhaustive check of §4.
+
 ## 1. Summary
 
 1. **The repository under review contains no theorem, manuscript or Lean code.** `main` has a README, one JSON file and one
@@ -74,7 +77,7 @@ expect only about 1.7. Instances are abstract conflict systems, not necessarily 
 | §2.1 pruning, §3.1 compression, Lemma 4 bounds | Read, including length-one links and single-mark circuits |
 | §3.2 lifting and its cost formula | Read |
 | Lemma 5, gap one | Read; group statement now in Lean without the cited theorem |
-| §4, group packing one (all cases, Table 1) | Read. **Hand proof only**; the most intricate unformalised part |
+| §4, group packing one (all cases, Table 1) | Read. Exhaustive program check added (`split_check.cpp`); not in Lean |
 | Lemma 6 and the certificate's reduction rules | Lean |
 | Final assembly and Corollary 2 | Read |
 
@@ -91,6 +94,7 @@ and checker share an author, so their agreement alone was weak evidence; the che
 5. **Private sources.** The earlier "one-red theorem", the two-fold multiplicity draft and the search that found the
    23-label example are cited but not public, so I could not assess them.
 6. **A dangling reference.** `tuza-five` calls this repository its "small-packing project", but no small-packing result is here.
+   A correction is on the `tuza-five` branch `fix/companion-repository-link`.
 7. **Statements on the earlier audit branch that no longer hold.** It says nothing was committed, and that the arXiv papers
    were unavailable.
 
@@ -105,7 +109,8 @@ arXiv papers were read as PDFs from arXiv's public Google Cloud bucket, since ar
 | `rvsin8/tuza-five` | Source of every substantive claim. This repository adds nothing beyond it |
 | Lakshmanan–Bujtás–Tuza, Thm 13(c); Le–Pfender (two results); Hommelsheim et al., Lemma 10; Stamoulis, Thm 5; Vuong, Thm 1 | Statements match the descriptions in `LITERATURE.md`; none states this transfer |
 | **Jeurissen 1975**, *Covers, matching and odd cycles of a graph* | **Not read.** A search summary says it relates covering number, matching number and disjoint odd cycles. Highest novelty risk |
-| Sewell–Trotter 1993, Schrijver 2002, Munaro 2018 | Not read. The manuscript's comparisons with them are unconfirmed |
+| Schrijver 2002, Munaro 2018 | Since read as author manuscripts; the manuscript's comparisons are correct |
+| Sewell–Trotter 1993 | Original not read. Statement confirmed through Schrijver and Fiorini–Joret (arXiv:0712.3956) |
 
 I found no direct conflict, but that is not evidence of priority. If the two arXiv numbers were meant to be Tuza papers, the
 intended comparison has not been done; please send the right identifiers.
@@ -121,7 +126,7 @@ intended comparison has not been done; please send the right identifiers.
 The scope is narrow: K4- and W5-free hosts, with strong multiplicity limits. Nothing here bears on Tuza's conjecture in general.
 
 **Required before submission**
-1. Read Jeurissen, Sewell–Trotter, Schrijver and Munaro, and compare exact statements.
+1. Read Jeurissen and compare exact statements.
 2. Have a human combinatorialist check §3 and §4, or formalise them.
 3. Correct the two arXiv identifiers and compare with the intended papers.
 4. Publish or remove the references to private drafts.

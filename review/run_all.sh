@@ -18,5 +18,9 @@ g++ -std=c++17 -O2 -o "$T/falsify" checks/falsify.cpp
 "$T/falsify" 5 20 11 1 > "$T/a" & a=$!; "$T/falsify" 5 20 21 0 > "$T/b" & b=$!; "$T/falsify" 6 20 13 1 > "$T/c" & c=$!
 wait $a; wait $b; wait $c; cat "$T/a" "$T/b" "$T/c"
 if grep -h '^colours=5' "$T/a" "$T/b" | grep -qv 'FAILURES=0$'; then echo "FIVE-COLOUR FAILURE"; exit 1; fi
+g++ -std=c++17 -O2 -o "$T/split" checks/split_check.cpp
+"$T/split" & a=$!; python3 checks/section3_check.py 30000 1 & b=$!; wait $a; wait $b
+if "$T/split" --no-host > "$T/nohost"; then echo "split_check control should fail"; exit 1; fi
+grep -q '^COUNTEREXAMPLE' "$T/nohost" && echo "PASS split_check control"
 if [ -n "${LEAN:-}" ] || command -v lean >/dev/null; then bash lean/build.sh; else echo "SKIPPED Lean (not installed)"; fi
 echo "ALL REQUESTED CHECKS PASS"

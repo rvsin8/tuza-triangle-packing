@@ -1,6 +1,6 @@
 # Review artifacts
 
-Start with [REFEREE_REPORT.md](REFEREE_REPORT.md). To reproduce everything:
+Start with [NOVELTY_AND_PROOF_AUDIT.md](NOVELTY_AND_PROOF_AUDIT.md), then [REFEREE_REPORT.md](REFEREE_REPORT.md). To reproduce everything:
 
 ```bash
 TUZA_FIVE=/path/to/tuza-five LEAN=/path/to/lean bash review/run_all.sh
@@ -12,6 +12,8 @@ TUZA_FIVE=/path/to/tuza-five LEAN=/path/to/lean bash review/run_all.sh
 | `checks/group_prover.py` | Separate proof search; writes `lean/dag/*.json` |
 | `checks/threshold.py` | Five-versus-six checks and local host lemmas |
 | `checks/falsify.cpp` | Randomised counterexample search with a known-failure control |
+| `checks/split_check.cpp` | Exhaustive check of Section 4 of the paper |
+| `checks/section3_check.py` | Random tests of pruning, Lemma 4 and lifting |
 | `lean/GroupLemma.lean` | Definitions and soundness of the proof rules |
 | `lean/DagLoader.lean` | Untrusted loader; the kernel checks every node |
 | `lean/RowsMain.lean`, `lean/RowsGap.lean` | Final group theorems |
