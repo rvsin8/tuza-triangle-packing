@@ -1,6 +1,6 @@
 # Review artifacts
 
-Start with [NOVELTY_AND_PROOF_AUDIT.md](NOVELTY_AND_PROOF_AUDIT.md), then [REFEREE_REPORT.md](REFEREE_REPORT.md). To reproduce everything:
+Start with [PUBLICATION_REPORT.md](PUBLICATION_REPORT.md) (the current decision), then [NOVELTY_AND_PROOF_AUDIT.md](NOVELTY_AND_PROOF_AUDIT.md) and [REFEREE_REPORT.md](REFEREE_REPORT.md). To reproduce everything:
 
 ```bash
 TUZA_FIVE=/path/to/tuza-five LEAN=/path/to/lean bash review/run_all.sh
@@ -29,6 +29,8 @@ TUZA_FIVE=/path/to/tuza-five LEAN=/path/to/lean bash review/run_all.sh
 | `lean/SimpleRoot.lean` | Transfers by an arbitrary finite simple graph P |
 | `lean/Sharp.lean` | **Five is best possible; Theorem 1 complete (`theorem_one`)** |
 | `checks/sharp_check.py` | Separate check of the six-exception data, read from the Lean files |
+| `checks/critical_graphs.py` | α-critical graphs: the case m(e) ≤ 2, the source of the threshold, Jeurissen's conjecture |
+| `checks/StatementCheck.lean` | Fresh restatement of the theorem and tests of its definitions |
 | `checks/sharp_mutations.sh` | Corrupted copies of the example that Lean must reject |
 
 Lean 4.26.0, no Mathlib.

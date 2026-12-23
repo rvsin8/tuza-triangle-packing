@@ -3,6 +3,9 @@
 23 December 2026. Audits `five-exceptions/Five.tex` in `rvsin8/tuza-five` (1b4b7ba). AI-assisted; **not** an independent
 human review, and neither is the earlier [REFEREE_REPORT.md](REFEREE_REPORT.md).
 
+**Superseded in part:** [PUBLICATION_REPORT.md](PUBLICATION_REPORT.md) now has the decision (REVISE). It shows that the case m(e) ≤ 2, and
+the graph behind the threshold, come from classical α-critical graph theory, and it settles what the review of Jeurissen (1975) says.
+
 ## Verdict
 
 - **Novelty: unresolved.** Nothing I could read implies the theorem. The closest title, Jeurissen (1975), could not be read.
@@ -52,7 +55,7 @@ with consecutive shared edges distinct, whose costs (|C| − 1)/2 sum to at most
 | Munaro, Theorem 13, p. 14; proof read | Subcubic, no triangle or pentagon → θ ≤ 10α/7 | Overlaps Corollary 2 when all m ≤ 2; weaker ratio there |
 | Munaro, Conjecture 4, p. 18 | Same class → θ ≤ 4α/3 | **Overlaps.** If true, it implies Corollary 2 when all m ≤ 2. It is only a conjecture and gives no transfer |
 | Munaro, Lemma 14, p. 14; proof read | For every ε, graphs without small wheels have τ > (2 − ε)ν | Consistent: shows some multiplicity limit is necessary for 4/3 |
-| Haxell–Kostochka–Thomassé, only as Munaro's Theorem 1, p. 3 | K4-free, m ≤ 2 → τ ≤ 3ν/2 | Independent; original not read |
+| Haxell–Kostochka–Thomassé, only as Munaro's Theorem 1, p. 3 | K4-free, m ≤ 2 → τ ≤ 3ν/2 | Independent; original now read (Theorem 2 there) |
 | [Lakshmanan–Bujtás–Tuza, arXiv:1410.8807v3](https://arxiv.org/abs/1410.8807v3), Theorem 13(c) | T has no induced C5 ⇔ G has no W5 or K5 | Used by the proof; cited correctly |
 | Same, Theorem 18 | T(G) perfect → τ ≤ 2ν | Independent |
 | [Vuong, arXiv:2612.12882v1](https://arxiv.org/abs/2612.12882v1), Theorem 1 | Every simple graph → 3τ ≤ 8ν | Independent; weaker constant, all triangles only |
@@ -107,7 +110,7 @@ Questions to answer from the text:
 |---|---|---|---|---|
 | **Confirmed overlap** | Transfer when T has no totally odd K4-subdivision; ν = α(T), τ = θ(T); absence of pentagons | Cost of odd cycles; use of the strong perfect graph theorem | – | – |
 | **Unresolved** | Triangle-free T (Jeurissen); Corollary 2 with all m ≤ 2 (Munaro's Conjecture 4, if since proved) | Compression into even and odd intervals: no source found, not specifically searched | – | – |
-| **Possible novelty** | Transfer with unbounded m on five edges; six fails | Group packing and resource covering, the two-lift split in Section 4 | Five-colour group lemma | Group lemma and obstruction |
+| **Possible novelty** | Transfer with unbounded m on five edges (the claim for "six fails" is withdrawn) | Group packing and resource covering, the two-lift split in Section 4 | Five-colour group lemma | Group lemma and obstruction |
 
 "Possible" means only that no source I read contains it. The certificate and Lean work are specific to this project, but
 that does not make the theorem new.
@@ -119,7 +122,6 @@ that does not make the theorem new.
 | Jeurissen 1975 | ScienceDirect, the Nijmegen repository and CORE all return 403 to automated readers (tried again 23 December 2026) |
 | Sewell–Trotter, JCTB 59 (1993) 74–84 | Same. Statement taken from Fiorini–Joret and Schrijver |
 | Sewell–Trotter, Discrete Math. 147 (1995) 247–255 | Same |
-| Haxell–Kostochka–Thomassé | Seen only through Munaro. The authors' copies are on hosts this environment cannot reach |
 
 Schrijver and Munaro were read as author manuscripts, not journal versions.
 

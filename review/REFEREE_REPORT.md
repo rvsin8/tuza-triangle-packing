@@ -8,6 +8,9 @@ Reproduce everything with `TUZA_FIVE=… LEAN=… bash review/run_all.sh`.
 and adds Lean proofs of §4 and then of **all of Theorem 1**, sharpness included, and its corollary (`lean/FiveMain.lean`, `lean/Sharp.lean`). Item 4 of
 Section 1, the "Read" entries in Section 4 and item 1 of Section 5 below describe the state before that.
 
+**Superseded in part:** [PUBLICATION_REPORT.md](PUBLICATION_REPORT.md) now has the decision (REVISE). It shows that the case m(e) ≤ 2, and
+the graph behind the threshold, come from classical α-critical graph theory, and it settles what the review of Jeurissen (1975) says.
+
 ## 1. Summary
 
 1. **The repository under review contains no theorem, manuscript or Lean code.** `main` has a README, one JSON file and one
