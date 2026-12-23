@@ -38,8 +38,14 @@ def has_cycle_of_length_five(vertices, neighbors):
 
 
 def check(data):
-    red = {tuple(e) for e in data["red"]}
-    blue = {tuple(e) for e in data["blue"]}
+    red_entries = [tuple(e) for e in data["red"]]
+    blue_entries = [tuple(e) for e in data["blue"]]
+    require(len(red_entries) == len(set(red_entries)),
+            "duplicate red edge entry")
+    require(len(blue_entries) == len(set(blue_entries)),
+            "duplicate blue edge entry")
+    red = set(red_entries)
+    blue = set(blue_entries)
     host_edges = red | blue
     require(not red & blue, "red and blue edge sets overlap")
     require(all(len(e) == 2 and e[0] < e[1] for e in host_edges),
@@ -120,7 +126,7 @@ def check(data):
 
     # Direct minimum edge-cover DP over host edges, not the interaction graph.
     edge_cover_masks = []
-    for host_edge in host_edges:
+    for host_edge in sorted(host_edges):
         covered = sum(
             1 << i for i, te in enumerate(triangle_edges)
             if host_edge in te
@@ -176,7 +182,7 @@ def check(data):
                 if nxt == start:
                     if (len(path) >= 3 and len(path) % 2 == 1
                             and path[1] < path[-1]):
-                        cycles.add(frozenset(path))
+                        cycles.add(tuple(path))
                 elif nxt > start and nxt not in used:
                     extend(path + [nxt], used | {nxt})
 
@@ -185,14 +191,21 @@ def check(data):
     require(cycles, "no odd cycles found")
     require(all(len(cycle) >= 7 for cycle in cycles),
             "triangle or pentagon in interaction graph")
-    require(all(a & b for a, b in combinations(cycles, 2)),
+    cycle_supports = [frozenset(cycle) for cycle in cycles]
+    require(all(a & b for a, b in combinations(cycle_supports, 2)),
             "two vertex-disjoint odd cycles exist")
+    support_count = len(set(cycle_supports))
+    require((len(cycles), support_count) == (48, 44),
+            "unexpected odd-cycle/support counts")
 
     print("PASS: host has 15 vertices, 40 edges, and exactly 23 triangles")
     print("PASS: no K4 or W5; interaction graph has 29 edges and is triangle-free")
     print(f"PASS: exact triangle packing nu={nu}, exact edge cover tau={tau}")
     print("PASS: six exceptions are necessary and sufficient for this host")
-    print(f"PASS: {len(cycles)} simple odd cycles; every pair intersects")
+    print(
+        f"PASS: {len(cycles)} simple odd cycles "
+        f"({support_count} distinct vertex supports); every pair intersects"
+    )
     print("Exact DP states:",
           f"independence={independence.cache_info().currsize},",
           f"cover={minimum_triangle_cover.cache_info().currsize}")

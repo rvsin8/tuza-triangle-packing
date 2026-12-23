@@ -95,6 +95,7 @@ I added [`audit_five_six.py`](audit_five_six.py), a separate standard-library ch
 
 ```sh
 python3 -B audit_five_six.py /path/to/tuza-five/five-exceptions/examples/host23.json
+python3 -B test_audit_five_six.py /path/to/tuza-five/five-exceptions/examples/host23.json
 ```
 
 It independently:
@@ -107,6 +108,10 @@ It independently:
 * finds all simple odd cycles in the interaction graph and checks every pair of their label sets intersects;
 * verifies the minimum exception-set size by counting constrained triangles and checking that the six repeated red edges attain the bound.
 
+The checker does not assume the source's listed triangle order, interaction graph, packing/cover values, or claimed odd-cycle count. It derives triangles and conflicts from the colored host edges. The color partition and finite vertex labels are input witness data, checked for disjointness, uniqueness, and expected size. The covering optimum is computed directly from host-edge choices, rather than inferred from a matching theorem.
+
+Adversarial tests exposed one input-validation weakness in the first version: converting edge arrays to sets silently collapsed duplicate entries. The checker now rejects duplicate red or blue entries before set conversion. Five malformed-input tests (duplicate red, duplicate blue, overlapping colors, deleted edge, deleted red witness) are rejected; the valid source still passes. These tests exercise parsing/consistency checks, not every possible corruption.
+
 Observed output:
 
 ```text
@@ -114,7 +119,7 @@ PASS: host has 15 vertices, 40 edges, and exactly 23 triangles
 PASS: no K4 or W5; interaction graph has 29 edges and is triangle-free
 PASS: exact triangle packing nu=10, exact edge cover tau=12
 PASS: six exceptions are necessary and sufficient for this host
-PASS: 44 simple odd cycles; every pair intersects
+PASS: 48 simple odd cycles (44 distinct vertex supports); every pair intersects
 Exact DP states: independence=1663, cover=432
 ```
 
@@ -128,7 +133,9 @@ There are twelve selected triangles whose red edge is repeated. Each of those tr
 
 For this instance the exact optima are `nu=10`, `tau=12`. In a proposed root graph `P`, three incident root edges would have pairwise-conflicting labels, creating a triangle in the triangle-interaction graph. Since that graph is triangle-free, every such root has maximum degree at most two.
 
-For a graph of maximum degree two, `b(P)-mu(P)` is exactly the number of odd-cycle components; paths and even cycles contribute zero. The required difference is `12-10=2`, so a transfer would require two vertex-disjoint odd cycles. Distinct root edges have distinct labels by injection, and adjacent root edges must label conflicting triangles, so those cycles would give vertex-disjoint simple odd cycles in the interaction graph. The independent enumeration found 44 simple odd cycles, all of length at least seven, and every pair intersects. This rules out the transfer. It also verifies the paper's broader claim for any simple root with no triangles or pentagons, not just its proposed union-of-cycles form.
+For a graph of maximum degree two, `b(P)-mu(P)` is exactly the number of odd-cycle components; paths and even cycles contribute zero. The required difference is `12-10=2`, so a transfer would require two vertex-disjoint odd cycles. Distinct root edges have distinct labels by injection, and adjacent root edges must label conflicting triangles, so those cycles would give vertex-disjoint simple odd cycles in the interaction graph. The independent enumeration found 48 simple odd cycles, representing 44 distinct vertex supports; all have length at least seven and every pair intersects. This rules out the transfer. It also verifies the paper's broader claim for any simple root with no triangles or pentagons, not just its proposed union-of-cycles form.
+
+The first checker version stored cycles only as vertex sets and therefore coalesced four distinct cycle edge-sequences having repeated supports. This did not affect the pairwise-disjointness predicate, which is support-based, but it undercounted the displayed cycle total. The enumeration now stores oriented canonical cycle sequences and separately computes the number of distinct supports.
 
 The example is **not** a counterexample to a packing-covering inequality: `3 tau = 36 <= 40 = 4 nu`, and `tau <= 2 nu`.
 
@@ -155,16 +162,22 @@ The following proof obligations remain outside the finite certificate and are no
 
 These are presented as hand proofs in the preprint. I reviewed their structure and found no definite logical gap, but this is not a line-by-line independent proof certification. The author explicitly reports no Lean certification or external referee report. There are no Lean sources or Lean tools (`lean`, `lake`, or `elan`) in this environment; no formalization was started.
 
+For the six-exception direction, the implication from the computed facts to nonexistence of every allowed root is an elementary proof, not a finite enumeration of root graphs: triangle-freeness forces root maximum degree two; paths and even cycles have equal matching/cover numbers, while each odd cycle contributes one to `b-mu`; the required difference two forces two disjoint odd cycles, contradicted by the exact interaction-graph cycle check. This step introduces no extra hypotheses from the original proof.
+
 ## Literature and novelty
 
 The two requested arXiv identifiers appear unrelated to Tuza's conjecture based on metadata found in public GitHub mirrors. Direct arXiv and metadata-service requests failed DNS resolution, so this identification is secondary-source metadata only:
 
 | Identifier | Mirrored title/metadata | Audit assessment |
 |---|---|---|
-| [arXiv:2101.11269](https://arxiv.org/abs/2101.11269) | *On asymptotic fairness in voting with greedy sampling*; Abraham Gutierrez, Sebastian Müller, Stjepan Šebek; Probability and Game Theory. | No apparent bearing on triangle packing or labelled transfer. Full paper not retrieved. |
-| [arXiv:2511.21524](https://arxiv.org/abs/2511.21524) | *k-path graphs: experiments and conjectures about algebraic connectivity and α-index*; Rafael L. de Paula, Claudia M. Justel, Carla S. Oliveira, Milena S. Carauba; Discrete Mathematics/Combinatorics. | Graph-theoretic by subject, but no apparent relation to the stated Tuza transfer. Full paper not retrieved. |
+| [arXiv:2101.11269](https://arxiv.org/abs/2101.11269) | *On asymptotic fairness in voting with greedy sampling*; Abraham Gutierrez, Sebastian Müller, Stjepan Šebek; Probability and Game Theory ([metadata mirror](https://raw.githubusercontent.com/Lyken17/arXiv-stats/master/info/21-Jan/28/paper_info.json)). | No apparent bearing on triangle packing or labelled transfer. Full paper not retrieved. |
+| [arXiv:2511.21524](https://arxiv.org/abs/2511.21524) | *k-path graphs: experiments and conjectures about algebraic connectivity and α-index*; Rafael L. de Paula, Claudia M. Justel, Carla S. Oliveira, Milena S. Carauba; Discrete Mathematics/Combinatorics ([metadata mirror](https://raw.githubusercontent.com/Lyken17/arXiv-stats/master/info/2025-November/27/paper_info.json)). | Graph-theoretic by subject, but no apparent relation to the stated Tuza transfer. Full paper not retrieved. |
 
 The external project's `LITERATURE.md` compares its work with Sewell–Trotter (1993), Schrijver, the strong perfect graph theorem, Lakshmanan–Bujtás–Tuza (2016), Munaro (2018), and several recent rainbow-matching/triangle-packing preprints. It states that some results imply transfers only under extra exclusions and that no direct implication supplies this five-exception transfer. I have not independently retrieved the primary sources for those comparisons. Those comparisons, the claim of candidate novelty, and priority remain **pending**. The supplied arXiv identifiers do not substantiate prior work on this theorem.
+
+A further relevant published result surfaced in the literature search: Chalermsook, Khuller, Sukprasert, and Uniyal, [*Multi-transversals for Triangles and the Tuza's Conjecture*](https://arxiv.org/abs/2001.00257v2), accepted at SODA 2020 (metadata from an [archived arXiv feed](https://raw.githubusercontent.com/HirokiHamaguchi/QiitaArticles/main/20261219_arXivTrend2026/data/cs-ds-2020/pages/2020-01-00000.xml) and a [secondary SODA index](https://raw.githubusercontent.com/swkim101/cspapers.org/main/index2/2020/soda/Multi-transversals%20for%20Triangles%20and%20the%20Tuza%27s%20Conjecture)). Its abstract states that for every `k >= 2` one can choose a multiset of at most `2k nu(G)` edges such that every triangle overlaps at least `k` chosen elements. This is related to Tuza packing/covering but does not, from the retrieved abstract, assert a labelled graph `P` preserving both exact optima and incidence. The full text and formal proceedings record were not reachable, so an implication/equivalence comparison remains pending.
+
+The highest-priority unresolved citation is Jeurissen, *Covers, matching and odd cycles of a graph*, DOI `10.1016/0012-365X(75)90022-9`. Its title is close to the exact matching/cover/odd-cycle structure of this transfer theorem. The candidate project's `LITERATURE.md` says the prior publisher request returned 403 and makes no implication claim. Until the full paper and definitions/theorem are checked, it remains a material novelty risk. Sewell–Trotter's cited 1993 stability/circuit-cover result is another potentially close structural predecessor; its primary text was also unreachable in this environment.
 
 ## Result classifications
 
@@ -179,6 +192,8 @@ The external project's `LITERATURE.md` compares its work with Sewell–Trotter (
 | Universal positive transfer theorem for at most five exceptions | **Pending** | Finite core verified, but hand reductions/cases are not independently formalized or Lean-checked. |
 | 23 labels/15 host vertices are minimal among all obstructions | **Pending; not claimed in source** | No complete host search or prior private audit artifacts available. |
 | Novelty/priority of the five-exception theorem | **Pending** | Primary literature comparison incomplete; source itself says candidate novelty and priority unconfirmed. |
+| Multi-transversal SODA 2020 result as an equivalent labelled-transfer theorem | **Pending; no equivalence found from abstract** | It concerns multiset edge transversals, not the stated simultaneous exact matching/cover-preserving representation. Full paper unavailable. |
+| First checker version's count of simple odd cycles | **Refuted and corrected** | It reported 44 by storing only vertex supports; the corrected canonical-cycle enumeration finds 48 cycles and 44 supports. The all-pairs-intersection conclusion is unchanged. |
 | arXiv:2101.11269 or 2511.21524 as relevant prior Tuza results | **Refuted as apparent identification** | Mirrored metadata titles concern voting fairness and k-path algebraic connectivity, respectively; full text still inaccessible. |
 
 ## Reproduction environment and blockers

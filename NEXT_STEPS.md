@@ -18,9 +18,13 @@ The highest-value immediate mathematical-computational experiment was an indepen
 
 **Falsification criteria:** any recorded hash mismatch; any verifier failure; a replay diff; undocumented network/solver dependency; or a certificate branch omitted by the verifier. None occurred in this run.
 
-The 23-triangle counterexample was also independently recomputed with `audit_five_six.py`; details and exact output are in [`FIVE_SIX_AUDIT.md`](FIVE_SIX_AUDIT.md).
+The 23-triangle counterexample was also independently recomputed with `audit_five_six.py`; malformed-input mutation checks are in `test_audit_five_six.py`. Details and exact output are in [`FIVE_SIX_AUDIT.md`](FIVE_SIX_AUDIT.md).
 
 This validates the finite proof artifact and host counterexample, not by itself the entire general theorem or its novelty. The next priority is a primary-source comparison against the relevant cited literature and an independent line-by-line proof review. Official arXiv/API domains were DNS-inaccessible; the requested identifiers were found in secondary metadata mirrors and appear unrelated.
+
+An additional related work was identified from an archived metadata feed: Chalermsook, Khuller, Sukprasert, and Uniyal, *Multi-transversals for Triangles and the Tuza's Conjecture* (SODA 2020; arXiv:2001.00257v2). Its abstract describes multi-edge transversals, not the exact labelled transfer. Retrieving and reading the full paper is now a concrete literature follow-up.
+
+The most urgent novelty check is Jeurissen's 1975 *Covers, matching and odd cycles of a graph* (DOI `10.1016/0012-365X(75)90022-9`): the title directly overlaps the root graph's matching/cover/odd-cycle structure, but the source's previous publisher request returned 403. Obtain this paper before describing the transfer as novel.
 
 ## What would justify a paper
 

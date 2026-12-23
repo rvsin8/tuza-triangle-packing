@@ -72,5 +72,6 @@ The checked-out README claims a known-object baseline and expressly disclaims no
 ## Changelog
 
 * Added `AUDIT.md`, `PROOF_STATUS.md`, `NOVELTY_REVIEW.md`, `EXPERIMENT_LOG.md`, and `NEXT_STEPS.md`.
-* Follow-up: added `FIVE_SIX_AUDIT.md` and the independent exact checker `audit_five_six.py`.
-* No pre-existing source file or dataset was modified. Nothing was committed or pushed.
+* Follow-up: added `FIVE_SIX_AUDIT.md`, the independent exact checker `audit_five_six.py`, and `test_audit_five_six.py`.
+* Adversarial refinement: reject duplicate input edges and count canonical odd cycles (48 cycles, 44 distinct supports; the intersection conclusion is unchanged).
+* No pre-existing source file or dataset was modified. Nothing was committed or pushed in this follow-up.

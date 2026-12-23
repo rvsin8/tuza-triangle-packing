@@ -24,10 +24,18 @@ The failures to retrieve the papers are a hard limit, not evidence that no resul
 
 No statement here labels any result as genuinely novel, stronger than prior work, or first. The appropriate novelty classification for the present repository is **no novelty claim made**. For the linked transfer, novelty is **pending**.
 
+One additional relevant paper was found via archived metadata: Parinya Chalermsook, Samir Khuller, Pattara Sukprasert, and Sumedha Uniyal, *Multi-transversals for Triangles and the Tuza's Conjecture*, arXiv:2001.00257v2, accepted at SODA 2020. The retrieved abstract states a multiset-edge result of size at most `2k nu(G)` that meets every triangle at least `k` times. That is a related packing/covering theorem, but the abstract does not state a labelled root graph preserving both exact optima; no implication to or from the five-exception transfer was identified. Full-paper access and the official proceedings record remain outstanding.
+
+The most serious unresolved priority lead is Jeurissen, *Covers, matching and odd cycles of a graph*, DOI `10.1016/0012-365X(75)90022-9`. Its title describes the same matching/cover/odd-cycle ingredients and could contain an equivalent structural theorem; no conclusion is possible without the text. The linked project's own literature note says the earlier publisher request returned 403. Sewell–Trotter's 1993 stability/circuit-cover theorem is another close dependency.
+
+The literature list in the candidate project also cites the induced-pentagon result of Lakshmanan–Bujtás–Tuza (2016), Schrijver, Munaro (2018), and recent rainbow-matching work. These are plausible dependencies or nearby results, but their primary texts were not available for statement-level verification. They must be checked before any novelty or attribution claim.
+
 ## Work needed to complete the literature audit
 
-1. Retrieve the two arXiv records and versions, then read the full papers rather than relying on search snippets.
-2. Obtain primary sources for bounded triangle-packing results and equality classifications; compare definitions of packing, cover, host restrictions, and whether triangles are all triangles or a selected labelled family.
-3. For each candidate transfer claim, compare the exact exceptional-edge and multiplicity assumptions, conclusion, and proof reduction against primary publications. Verify theorem numbers and dates directly.
-4. Search alternate terminology and older literature, including relevant covering, matching, odd-cycle, and line-graph results. Record unsuccessful access separately from a negative search result.
-5. Only then decide whether the five-exception threshold is equivalent to, implied by, or genuinely stronger than prior statements.
+1. Obtain Jeurissen (1975) through a library or author copy; compare exact definitions and theorem statement first, because it is the highest-risk priority source.
+2. Retrieve primary versions of Sewell–Trotter, Schrijver, Lakshmanan–Bujtás–Tuza, and Munaro; verify all theorem numbers and statements used in the preprint.
+3. Retrieve arXiv:2001.00257v2 and the SODA 2020 proceedings paper; compare its complete theorem and proof with the labelled-transfer conclusion.
+4. Obtain primary sources for bounded triangle-packing results and equality classifications; compare definitions of packing, cover, host restrictions, and whether triangles are all triangles or a selected labelled family.
+5. For each candidate transfer claim, compare exact exceptional-edge and multiplicity assumptions, conclusion, and proof reduction against primary publications.
+6. Search alternate terminology and older literature, including covering, matching, odd-cycle, and line-graph results. Record unsuccessful access separately from negative search results.
+7. Only then decide whether the five-exception threshold is equivalent to, implied by, or genuinely stronger than prior statements.

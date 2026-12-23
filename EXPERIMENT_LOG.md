@@ -97,6 +97,10 @@ The only experiment in the checked-out repository is the baseline checker above.
 
 ## Follow-up: separate five-versus-six project
 
-The complete source, exact theorem statement, certificate hashes, full replay output, independent 23-label computation, and trust boundary are in [`FIVE_SIX_AUDIT.md`](FIVE_SIX_AUDIT.md). In summary, the external `SHA256SUMS` manifest passed, `bash reproduce.sh` matched the expected `replay.log` byte-for-byte in 7.760 seconds, and the added `audit_five_six.py` independently verified the host assumptions, `(nu,tau)=(10,12)`, minimum six exceptions, and pairwise intersection of all 44 simple odd cycles.
+The complete source, exact theorem statement, certificate hashes, full replay output, independent 23-label computation, and trust boundary are in [`FIVE_SIX_AUDIT.md`](FIVE_SIX_AUDIT.md). In summary, the external `SHA256SUMS` manifest passed, `bash reproduce.sh` matched the expected `replay.log` byte-for-byte in 7.760 seconds, and the added `audit_five_six.py` independently verified the host assumptions, `(nu,tau)=(10,12)`, minimum six exceptions, and pairwise intersection of all 48 simple odd cycles (44 distinct vertex supports).
 
 External revision: `rvsin8/tuza-five@1b4b7bac2e507a44a8b22fa6158cdfa6281ef8e9`. The external clone is in `/tmp/tuza-five-audit`, outside the Git worktree. No external artifact was copied over an existing repository file.
+
+The independent checker now rejects duplicate entries in the red/blue host-edge arrays instead of silently normalizing them. Run `test_audit_five_six.py` against the same `host23.json` to check that duplicate red/blue entries, overlapping color classes, a deleted edge, and a deleted red witness are all rejected. These mutation tests pass; the source input also passes both checker commands.
+
+An adversarial re-read found that the initial odd-cycle counter keyed cycles only by vertex support, collapsing distinct cycles with the same support: 44 supports concealed 48 simple cycles. The checker now stores canonical cycle sequences and separately counts supports. This correction changes the reported count only; the no-disjoint-cycles conclusion remains true.
