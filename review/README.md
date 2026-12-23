@@ -1,0 +1,20 @@
+# Review artifacts
+
+Start with [REFEREE_REPORT.md](REFEREE_REPORT.md). To reproduce everything:
+
+```bash
+TUZA_FIVE=/path/to/tuza-five LEAN=/path/to/lean bash review/run_all.sh
+```
+
+| Path | Purpose |
+|---|---|
+| `checks/check_trace.py` | Separate checker for the 912,210-node certificate |
+| `checks/group_prover.py` | Separate proof search; writes `lean/dag/*.json` |
+| `checks/threshold.py` | Five-versus-six checks and local host lemmas |
+| `checks/falsify.cpp` | Randomised counterexample search with a known-failure control |
+| `lean/GroupLemma.lean` | Definitions and soundness of the proof rules |
+| `lean/DagLoader.lean` | Untrusted loader; the kernel checks every node |
+| `lean/RowsMain.lean`, `lean/RowsGap.lean` | Final group theorems |
+| `lean/Obstruction.lean` | The six-exception example |
+
+Lean 4.26.0, no Mathlib.
