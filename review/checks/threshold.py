@@ -1,0 +1,113 @@
+"""Five-versus-six threshold: independent checks. Usage: threshold.py host23.json Five.tex
+1. Host rebuilt from Table 3 of Five.tex and compared with host23.json.
+2. All simple cycles from the 2^7 cycle-space elements (not by path search).
+3. Six exceptions necessary: exhaustive over all 5-subsets of host edges.
+4. Every proper way of dropping to five exceptions by deleting one label has a transfer.
+5. Local host lemmas, exhaustively on at most 7 vertices.
+"""
+import json, re, sys
+from itertools import combinations, permutations, product
+H = json.load(open(sys.argv[1])); tex = open(sys.argv[2]).read()
+tab = tex[tex.index(r'\label{tab:host}'):]; tab = tab[:tab.index(r'\bottomrule')]
+rows = {int(i): (tuple(map(int, t.split(','))), tuple(map(int, r.split(',')))) for i, t, r in
+        re.findall(r'(\d+) & (\d+,\d+,\d+) & (\d+,\d+)', tab)}
+F = [rows[i][0] for i in range(23)]
+red = {rows[i][1] for i in range(23)}; ed = lambda t: {frozenset(p) for p in combinations(t, 2)}
+E = set().union(*map(ed, F))
+assert {frozenset(e) for e in H['red']} == set(map(frozenset, red)) and {frozenset(e) for e in H['red'] + H['blue']} == E
+V = range(15); adj = {v: {w for w in V if frozenset((v, w)) in E} for v in V}
+assert {t for t in combinations(V, 3) if ed(t) <= E} == set(F)
+assert not any(all(frozenset(p) in E for p in combinations(q, 2)) for q in combinations(V, 4))
+def c5(N): return any(all(frozenset((p[i], p[(i+1) % 5])) in E for i in range(5)) for p in permutations(sorted(N), 5))
+assert not any(c5(adj[v]) for v in V)
+print('1 PASS table = json; 15 vertices, 40 edges, 23 triangles, no K4, no W5')
+
+def optima(L):
+    """(packing, cover, conflict edges) of a label list, by plain branch and bound."""
+    A = [sum(1 << j for j in range(len(L)) if j != i and ed(L[i]) & ed(L[j])) for i in range(len(L))]
+    from functools import lru_cache
+    @lru_cache(None)
+    def al(m):
+        if not m: return 0
+        i = m.bit_length() - 1; m ^= 1 << i
+        return max(al(m), 1 + al(m & ~A[i])) if A[i] & m else 1 + al(m)
+    cov = {sum(1 << i for i, t in enumerate(L) if e in ed(t)) for e in E}
+    @lru_cache(None)
+    def ta(m):
+        if not m: return 0
+        b = m & -m
+        return 1 + min(ta(m & ~c) for c in cov if c & b)
+    f = (1 << len(L)) - 1
+    return al(f), ta(f), [(i, j) for i in range(len(L)) for j in range(i) if A[i] >> j & 1]
+def odd_cycles(n, T):
+    par = list(range(n)); tree = {i: [] for i in range(n)}; non = []
+    def find(x):
+        while par[x] != x: x = par[x]
+        return x
+    for k, (a, b) in enumerate(T):
+        if find(a) != find(b): par[find(a)] = find(b); tree[a].append((b, k)); tree[b].append((a, k))
+        else: non.append(k)
+    def path(a, b, seen=()):
+        if a == b: return 0
+        for c, k in tree[a]:
+            if c not in seen:
+                r = path(c, b, seen + (a,))
+                if r is not None: return r | 1 << k
+    base = [path(*T[k]) | 1 << k for k in non]; out = []
+    for s in product((0, 1), repeat=len(base)):
+        z = 0
+        for x, y in zip(s, base):
+            if x: z ^= y
+        if z.bit_count() % 2 == 0: continue
+        es = [T[k] for k in range(len(T)) if z >> k & 1]; nb = {}
+        for a, b in es: nb.setdefault(a, []).append(b); nb.setdefault(b, []).append(a)
+        if any(len(x) != 2 for x in nb.values()): continue
+        st = {es[0][0]}; q = list(st)
+        while q:
+            for w in nb[q.pop()]:
+                if w not in st: st.add(w); q.append(w)
+        if len(st) == len(nb): out.append(sum(1 << v for v in nb))
+    return out
+nu, tau, T = optima(F); C = odd_cycles(23, T)
+assert (nu, tau, len(T)) == (10, 12, 29) and not any(a & b & 0 for a in C for b in C)
+assert all(a & b for a in C for b in C) and min(c.bit_count() for c in C) >= 7
+print('2 PASS nu=10 tau=12;', len(C), 'odd cycles from the cycle space, pairwise meeting, shortest', min(c.bit_count() for c in C))
+m = {e: [i for i, t in enumerate(F) if e in ed(t)] for e in E}; rep = {e for e in E if len(m[e]) == 2}
+assert max(map(len, m.values())) == 2
+def good(S): return all(sum(e in rep and e not in S for e in ed(t)) <= 2 for t in F)
+El = sorted(E, key=sorted)
+assert not any(good(set(s)) for s in combinations(El, 5)); six = [s for s in combinations(sorted(rep, key=sorted), 6) if good(set(s))]
+print('3 PASS none of the', sum(1 for _ in combinations(El, 5)), 'five-sets is admissible; admissible six-sets inside repeated edges:', len(six), sorted(sorted(e) for e in six[0]))
+cnt = 0
+for d in sorted({i for e in m if e in rep and tuple(sorted(e)) in red for i in m[e]}):
+    L = [t for i, t in enumerate(F) if i != d]; a, t, T2 = optima(L); g = t - a; cy = odd_cycles(22, T2)
+    ok = any(all(not x & y for x, y in combinations(s, 2)) and sum(c.bit_count() // 2 for c in s) <= a for s in combinations(cy, g))
+    assert ok, d; cnt += 1
+print('4 PASS transfer exists for all', cnt, 'one-label deletions (five exceptions)')
+# 5. Host lemmas. Triangles as 3-sets; hosts are generated by the union of the labels.
+def hasK4(X, vs): return any(ed(q) <= X or all(frozenset(p) in X for p in combinations(q, 2)) for q in combinations(vs, 4))
+def hasW5(X, vs):
+    for h in vs:
+        N = [v for v in vs if frozenset((h, v)) in X]
+        for p in permutations(N, 5):
+            if p[0] == min(p) and all(frozenset((p[i], p[(i+1) % 5])) in X for i in range(5)): return True
+    return False
+tri5 = list(combinations(range(5), 3)); n1 = 0
+for a, b, c in combinations(tri5, 3):
+    if ed(a) & ed(b) and ed(b) & ed(c) and ed(a) & ed(c) and not ed(a) & ed(b) & ed(c):
+        n1 += 1; assert hasK4(ed(a) | ed(b) | ed(c), range(5))
+tri7 = [frozenset(t) for t in combinations(range(7), 3)]; ET = {t: ed(t) for t in tri7}; n2 = 0; seen = {}
+nbr = {t: [u for u in tri7 if len(t & u) == 2] for t in tri7}; t0 = frozenset((0, 1, 2))
+for t1 in nbr[t0]:
+    for t2 in nbr[t1]:
+        if t2 == t0: continue
+        for t3 in nbr[t2]:
+            if t3 in (t0, t1): continue
+            for t4 in nbr[t3]:
+                if t4 in (t1, t2, t0) or len(t4 & t0) != 2: continue
+                w = [t0, t1, t2, t3, t4]; nm = [w[i] & w[(i+1) % 5] for i in range(5)]
+                if any(nm[i] == nm[(i+1) % 5] for i in range(5)): continue
+                n2 += 1; X = frozenset(set().union(*(ET[t] for t in w)))
+                if X not in seen: seen[X] = hasK4(X, range(7)) or hasW5(X, range(7))
+                assert seen[X]
+print(f'5 PASS clique lemma on {n1} configurations; {n2} five-cycles with consecutive names distinct all force K4 or W5')
