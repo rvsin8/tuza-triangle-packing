@@ -3,10 +3,10 @@
 set -euo pipefail
 cd "$(dirname "$0")"; LEAN=${LEAN:-lean}; export LEAN_PATH=.; rm -f ./*.olean
 c() { "$LEAN" "$1.lean" -o "$1.olean"; }
-if grep -nE '\b(sorry|admit|native_decide|unsafe)\b|^ *axiom ' GroupLemma.lean Row*.lean Gap*.lean Obstruction.lean DagLoader.lean | grep -vF 'no `native_decide`'; then echo "forbidden token"; exit 1; fi
+if grep -nE '\b(sorry|admit|native_decide|unsafe)\b|^ *axiom ' GroupLemma.lean Row*.lean Gap*.lean Obstruction.lean DagLoader.lean Split*.lean | grep -vF 'no `native_decide`'; then echo "forbidden token"; exit 1; fi
 c GroupLemma; c DagLoader
-pids=(); for m in Row24 Row35 Gap124 Gap3 Obstruction; do c $m & pids+=($!); done
+pids=(); for m in Row24 Row35 Gap124 Gap3 Obstruction SplitLemma; do c $m & pids+=($!); done
 for p in "${pids[@]}"; do wait "$p"; done
-for m in RowsMain RowsGap; do c $m; done | tee axioms.log
+for m in RowsMain RowsGap SplitLoader SplitMain SplitExample; do c $m; done | tee axioms.log
 if grep -q sorryAx axioms.log; then exit 1; fi
 echo "LEAN BUILD PASS"

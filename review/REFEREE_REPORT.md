@@ -5,7 +5,7 @@ Reviewed: `rvsin8/tuza-triangle-packing` (`main` 0e27fd9, `audit/independent-mat
 Reproduce everything with `TUZA_FIVE=… LEAN=… bash review/run_all.sh`.
 
 **Update, later the same day:** [NOVELTY_AND_PROOF_AUDIT.md](NOVELTY_AND_PROOF_AUDIT.md) supersedes Section 6 on the four older papers
-and adds an exhaustive check of §4.
+and adds a Lean proof of the combinatorial claim of §4. Where Section 5 below lists §4 as missing in Lean, only its link to §3 now is.
 
 ## 1. Summary
 
@@ -77,7 +77,7 @@ expect only about 1.7. Instances are abstract conflict systems, not necessarily 
 | §2.1 pruning, §3.1 compression, Lemma 4 bounds | Read, including length-one links and single-mark circuits |
 | §3.2 lifting and its cost formula | Read |
 | Lemma 5, gap one | Read; group statement now in Lean without the cited theorem |
-| §4, group packing one (all cases, Table 1) | Read. Exhaustive program check added (`split_check.cpp`); not in Lean |
+| §4, group packing one (all cases, Table 1) | Read. Now in Lean at the level of groups (`split_lemma`) |
 | Lemma 6 and the certificate's reduction rules | Lean |
 | Final assembly and Corollary 2 | Read |
 

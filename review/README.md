@@ -13,10 +13,13 @@ TUZA_FIVE=/path/to/tuza-five LEAN=/path/to/lean bash review/run_all.sh
 | `checks/threshold.py` | Five-versus-six checks and local host lemmas |
 | `checks/falsify.cpp` | Randomised counterexample search with a known-failure control |
 | `checks/split_check.cpp` | Exhaustive check of Section 4 of the paper |
+| `checks/split_prover.py` | Writes `lean/dag/split.json`, the proof file for Section 4 |
 | `checks/section3_check.py` | Random tests of pruning, Lemma 4 and lifting |
 | `lean/GroupLemma.lean` | Definitions and soundness of the proof rules |
 | `lean/DagLoader.lean` | Untrusted loader; the kernel checks every node |
 | `lean/RowsMain.lean`, `lean/RowsGap.lean` | Final group theorems |
+| `lean/SplitLemma.lean`, `lean/SplitMain.lean` | Section 4 (split lemma): definitions, rules, theorem |
+| `lean/SplitExample.lean` | A system meeting the split lemma's hypotheses |
 | `lean/Obstruction.lean` | The six-exception example |
 
 Lean 4.26.0, no Mathlib.
