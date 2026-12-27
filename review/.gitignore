@@ -1,0 +1,3 @@
+*.olean
+__pycache__/
+axioms.log
